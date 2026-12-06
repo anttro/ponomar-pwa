@@ -24,12 +24,13 @@ interface ServiceDef {
   template: string;
   description: string;
   titleNode: ServiceNode;
-  divider?: boolean;
   menaionDayIndex?: number;
   menaionDateKey?: string;
   triodionIndex?: number;
   /** Untruncated commemoration title, used as the tab tooltip. */
   fullTitle?: string;
+  /** Group header shown above this service's tab (first item of a group). */
+  groupLabel?: string;
 }
 
 function title(value: string, header?: string, source?: string, comment?: string): ServiceNode {
@@ -104,17 +105,8 @@ export class ServiceView {
 
     const tabHtml = `
       <h3 class="font-bold text-red mb-2">${this.t.services.title}</h3>
-      <div class="flex flex-wrap gap-2 mb-3">
-        ${availableServices.map(s => `
-          <button
-            class="service-tab text-base transition-colors
-              ${this.activeService === s.id
-                ? 'border border-gold bg-gold/10 text-navy font-bold rounded-lg px-3 py-1'
-                : 'border border-gold/20 bg-surface/50 text-navy hover:border-gold/50 rounded-lg px-3 py-1'}"
-            data-service="${s.id}"
-            ${s.fullTitle ? `title="${s.fullTitle.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''}
-          >${s.name}</button>
-        `).join('')}
+      <div class="mb-3 space-y-3">
+        ${this.renderServiceTabs(availableServices)}
       </div>
 
       <div id="service-content" class="${contentClass}">
@@ -156,6 +148,40 @@ export class ServiceView {
         }
       });
     });
+  }
+
+  private renderServiceTabs(services: ServiceDef[]): string {
+    const button = (s: ServiceDef): string => `
+      <button
+        class="service-tab text-base transition-colors
+          ${this.activeService === s.id
+            ? 'border border-gold bg-gold/10 text-navy font-bold rounded-lg px-3 py-1'
+            : 'border border-gold/20 bg-surface/50 text-navy hover:border-gold/50 rounded-lg px-3 py-1'}"
+        data-service="${s.id}"
+        ${s.fullTitle ? `title="${s.fullTitle.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''}
+      >${s.name}</button>`;
+
+    const groups: { label: string | null; buttons: string[] }[] = [];
+    let current: { label: string | null; buttons: string[] } | null = null;
+    for (const s of services) {
+      if (s.groupLabel) {
+        current = { label: s.groupLabel, buttons: [] };
+        groups.push(current);
+      } else if (!current) {
+        current = { label: null, buttons: [] };
+        groups.push(current);
+      }
+      current.buttons.push(button(s));
+    }
+
+    return groups.map(g => `
+      <div>
+        ${g.label ? `<div class="text-sm font-semibold text-navy-light mb-1">${g.label}</div>` : ''}
+        <div class="flex flex-wrap gap-2">
+          ${g.buttons.join('')}
+        </div>
+      </div>
+    `).join('');
   }
 
   private getAvailableServices(dayInfo: import('../core/types').DayInfo): ServiceDef[] {
@@ -206,13 +232,6 @@ export class ServiceView {
     });
 
     daily.push({
-      id: 'ninth', name: this.t.services.serviceNames.ninth, serviceType: 'NONE',
-      template: 'NinthHour',
-      description: this.t.services.serviceDescriptions.ninth,
-      titleNode: title('Ninth1', this.t.services.serviceNames.ninth),
-    });
-
-    daily.push({
       id: 'matins', name: this.t.services.serviceNames.matins, serviceType: 'MATINS',
       template: 'Matins',
       description: this.t.services.serviceDescriptions.matins,
@@ -245,6 +264,13 @@ export class ServiceView {
       template: 'DivineLiturgy',
       description: this.t.services.serviceDescriptions.liturgy,
       titleNode: title('DivineLiturgyTitle', this.t.services.serviceNames.liturgy, 'DivineLiturgySource'),
+    });
+
+    daily.push({
+      id: 'ninth', name: this.t.services.serviceNames.ninth, serviceType: 'NONE',
+      template: 'NinthHour',
+      description: this.t.services.serviceDescriptions.ninth,
+      titleNode: title('Ninth1', this.t.services.serviceNames.ninth),
     });
 
     if (dayInfo.dRank >= 6) {
@@ -367,8 +393,11 @@ export class ServiceView {
       }
     }
 
-    if (special.length > 0 && daily.length > 0) {
-      daily[0].divider = true;
+    if (special.length > 0) {
+      special[0].groupLabel = this.t.services.serviceNames.groupDayServices;
+    }
+    if (daily.length > 0) {
+      daily[0].groupLabel = this.t.services.serviceNames.groupDailyCycle;
     }
     return [...special, ...daily];
   }

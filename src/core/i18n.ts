@@ -359,6 +359,8 @@ export interface Translations {
       matins: string;
       menaionDay: string;
       triodion: string;
+      groupDayServices: string;
+      groupDailyCycle: string;
     };
     serviceDescriptions: {
       primes: string;
@@ -936,6 +938,8 @@ const translations: Record<LanguageCode, Translations> = {
         matins: 'Matins',
         menaionDay: 'Service of the Day',
         triodion: 'Triodion',
+        groupDayServices: 'Services of the Day',
+        groupDailyCycle: 'Daily Cycle',
       },
       serviceDescriptions: {
         primes: 'First Hour',
@@ -1509,6 +1513,8 @@ const translations: Record<LanguageCode, Translations> = {
         matins: 'Утреня',
         menaionDay: 'Служба дня',
         triodion: 'Триодь',
+        groupDayServices: 'Службы дня',
+        groupDailyCycle: 'Суточный круг',
       },
       serviceDescriptions: {
         primes: 'Час первый',
@@ -2082,6 +2088,8 @@ const translations: Record<LanguageCode, Translations> = {
         matins: 'Оу҆́тренѧ',
         menaionDay: 'Слꙋ́жба днѧ̀',
         triodion: 'Трїѡ́дь',
+        groupDayServices: 'Слꙋ́жбы днѧ̀',
+        groupDailyCycle: 'Сꙋ́точный крꙋ́гъ',
       },
       serviceDescriptions: {
         primes: 'Часъ первый',
