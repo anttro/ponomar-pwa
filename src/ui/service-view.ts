@@ -28,6 +28,8 @@ interface ServiceDef {
   menaionDayIndex?: number;
   menaionDateKey?: string;
   triodionIndex?: number;
+  /** Untruncated commemoration title, used as the tab tooltip. */
+  fullTitle?: string;
 }
 
 function title(value: string, header?: string, source?: string, comment?: string): ServiceNode {
@@ -51,6 +53,7 @@ export class ServiceView {
   private timesCache = new Map<string, { cmd: string; value: string }[]>();
   private activeService: string | null = null;
   private menaionDayCount = new Map<string, number>();
+  private menaionDayTitles = new Map<string, string>();
 
   constructor(container: HTMLElement, date: JDate, language: LanguageCode = 'en') {
     this.container = container;
@@ -83,6 +86,17 @@ export class ServiceView {
       }
     } catch { /* keep empty cache */ }
 
+    // Load each section's commemoration title so multi-section days get
+    // distinguishable Служба дня tabs (e.g. several saints on one date).
+    const mmDay = `${String(dayInfo.month).padStart(2, '0')}-${String(dayInfo.day).padStart(2, '0')}`;
+    const daySectionCount = this.menaionDayCount.get(mmDay) ?? 0;
+    if (daySectionCount > 1) {
+      for (let i = 1; i <= daySectionCount; i++) {
+        const dayTitle = await this.loadMenaionDayTitle(mmDay, i);
+        if (dayTitle) this.menaionDayTitles.set(`${mmDay}-${i}`, dayTitle);
+      }
+    }
+
     const availableServices = this.getAvailableServices(dayInfo);
     const fontClass = this.getFontClass();
 
@@ -98,6 +112,7 @@ export class ServiceView {
                 ? 'border border-gold bg-gold/10 text-navy font-bold rounded-lg px-3 py-1'
                 : 'border border-gold/20 bg-surface/50 text-navy hover:border-gold/50 rounded-lg px-3 py-1'}"
             data-service="${s.id}"
+            ${s.fullTitle ? `title="${s.fullTitle.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"` : ''}
           >${s.name}</button>
         `).join('')}
       </div>
@@ -169,14 +184,17 @@ export class ServiceView {
       // Cache lookup is populated in render(); fall back to 0 (fetched async)
     }
     for (let i = 1; i <= Math.max(0, menaionDayCount); i++) {
+      const fullTitle = menaionDayCount > 1 ? this.menaionDayTitles.get(`${mmDay}-${i}`) : undefined;
       special.push({
-        id: `menaion-day-${i}`, name: i === 1 ? this.t.services.serviceNames.menaionDay : this.t.services.serviceNames.menaionDay,
+        id: `menaion-day-${i}`,
+        name: fullTitle ? this.shortenMenaionTitle(fullTitle) : this.t.services.serviceNames.menaionDay,
         serviceType: 'MENAIONDAY',
         template: 'MenaionDay',
         description: this.t.services.serviceDescriptions.menaionDay,
         titleNode: title('MenaionDay1', this.t.services.serviceNames.menaionDay),
         menaionDayIndex: i,
         menaionDateKey: mmDay,
+        fullTitle,
       });
     }
 
@@ -544,6 +562,25 @@ export class ServiceView {
   private async loadMenaionDay(dateKey: string, index: number): Promise<ServiceNode[] | null> {
     const url = `/data/shared/menaion-daily/${dateKey}/${index}.json`;
     return DataCache.fetchWithFallback<ServiceNode[]>(url);
+  }
+
+  /**
+   * The commemoration title of a daily-Menaion section: the second HEADER
+   * node (the first is the date heading, e.g. "І҆аннꙋа́рїа к҃є").
+   */
+  private async loadMenaionDayTitle(dateKey: string, index: number): Promise<string | null> {
+    const nodes = await this.loadMenaionDay(dateKey, index);
+    if (!nodes) return null;
+    const headers = nodes.filter(
+      (n) => n.type === 'HEADER' && typeof n.value === 'string' && (n.value as string).trim() !== ''
+    );
+    if (headers.length < 2) return null;
+    return (headers[1].value as string).trim();
+  }
+
+  private shortenMenaionTitle(title: string): string {
+    const MAX = 40;
+    return title.length > MAX ? `${title.slice(0, MAX - 1).trimEnd()}…` : title;
   }
 
   private async loadTriodion(index: number): Promise<ServiceNode[] | null> {
