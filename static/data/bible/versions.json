@@ -560,7 +560,8 @@
       "BCSep": "",
       "Orient": "ltr",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "King James Version"
   },
   {
     "id": "en/bible/brenton",
@@ -927,7 +928,8 @@
       "BCSep": "",
       "Orient": "ltr",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Brenton's English Septuagint"
   },
   {
     "id": "en/bible/nonkjv",
@@ -1695,7 +1697,8 @@
       "SelectionSeparator": ",",
       "BCSep": "",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Bible Louis Segond"
   },
   {
     "id": "cu/bible/elis",
@@ -2220,7 +2223,8 @@
       "FontFace": "Ponomar Unicode TT",
       "FontSize": "18",
       "Parts": "а,б,в"
-    }
+    },
+    "source": "Елизаветинская Библия (церковнославянская)"
   },
   {
     "id": "ru/bible/synod",
@@ -2739,7 +2743,8 @@
       "SelectionSeparator": ";",
       "BCSep": "",
       "Parts": "а,б,в"
-    }
+    },
+    "source": "Синодальный перевод"
   },
   {
     "id": "ru/bible/kassian",
@@ -2934,7 +2939,8 @@
       "SelectionSeparator": ";",
       "BCSep": "",
       "Parts": "а,б,в"
-    }
+    },
+    "source": "Новый Завет в переводе епископа Кассиана (Безобразова)"
   },
   {
     "id": "ru/bible/yungerov",
@@ -3084,7 +3090,8 @@
       "SelectionSeparator": ";",
       "BCSep": "",
       "Parts": "а,б,в"
-    }
+    },
+    "source": "Ветхий Завет в переводе П. А. Юнгерова"
   },
   {
     "id": "la/bible/vulgate",
@@ -3569,7 +3576,8 @@
       "SelectionSeparator": ",",
       "BCSep": "",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Biblia Vulgata"
   },
   {
     "id": "zh/Hans/bible/cuv",
@@ -4098,7 +4106,8 @@
       "FontFace": "SimSun",
       "FontSize": "20",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Chinese Union Version (和合本)"
   },
   {
     "id": "zh/Hant/bible/cuv",
@@ -4627,7 +4636,8 @@
       "FontFace": "MingLiU",
       "FontSize": "22",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Chinese Union Version (和合本)"
   },
   {
     "id": "el/bible/spt",
@@ -5191,7 +5201,8 @@
       "FontFace": "Times New Roman",
       "FontSize": "14",
       "Parts": "α,β,γ"
-    }
+    },
+    "source": "Septuaginta (Ἡ Ἁγία Γραφή)"
   },
   {
     "id": "ar/bible/svd",
@@ -5734,6 +5745,7 @@
       "FontSize": "20",
       "Orient": "rtl",
       "Parts": "a,b,c"
-    }
+    },
+    "source": "Arabic Smith-Van Dyck Bible"
   }
 ]

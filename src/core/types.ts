@@ -170,6 +170,8 @@ export interface BibleVersion {
   language: string;
   books: BibleBook[];
   info: BibleInfo;
+  /** Source/translation attribution (e.g. "King James Version"). */
+  source?: string;
 }
 
 export interface BibleBook {

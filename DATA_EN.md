@@ -242,6 +242,10 @@ services/
 - Vulgate
 - Other versions
 
+Each version may carry an optional `source` field with the translation's
+attribution (e.g. `"King James Version"`, `"Синодальный перевод"`). It is
+absent where the translation identity is not established.
+
 ### Prayer Rules & Commands
 **Purpose**: Daily cycle structures and prayer rule definitions
 
